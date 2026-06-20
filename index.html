@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nexus Image Studio | Professional Browser-Based Image Tools</title>
+<meta name="description" content="A premium, fast, and secure browser-based image editor, compressor, and converter. Process files up to 100MB locally with AI tools, format conversion, and batch processing.">
+<meta name="keywords" content="image editor, image compressor, image converter, crop image, webp to png, resize image online">
+<meta name="author" content="Nexus Studio">
+<!-- Open Graph -->
+<meta property="og:title" content="Nexus Image Studio | Professional Image Tools">
+<meta property="og:description" content="Process, edit, and convert images locally in your browser with enterprise-grade security.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexusimagestudio.local/">
+
+<!-- Twitter Cards -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nexus Image Studio">
+<meta name="twitter:description" content="Advanced in-browser image editing and compression platform.">
+
+<!-- Schema.org JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Nexus Image Studio",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Enterprise-grade browser-based image tools platform for editing, converting, and compressing images locally."
+}
+</script>
+
+<!-- Inline Service Worker & PWA Manifest Injection -->
+<script>
+    // Inject PWA Manifest
+    const manifest = {
+        "name": "Nexus Image Studio",
+        "short_name": "NexusImg",
+        "start_url": ".",
+        "display": "standalone",
+        "background_color": "#0f172a",
+        "theme_color": "#38bdf8",
+        "icons": [{"src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgMTkyIDE5MiI+PHJlY3Qgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIGZpbGw9IiMzOGJkZjgiLz48L3N2Zz4=", "sizes": "192x192", "type": "image/svg+xml"}]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/manifest+json'});
+    document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${URL.createObjectURL(manifestBlob)}">`);
+
+    // Inline Service Worker
+    const swCode = `
+        const CACHE_NAME = 'nexus-v1';
+        self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', e => {
+            if(e.request.url.startsWith('http')) {
+                e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+            }
+        });
+    `;
+    const swBlob = new Blob([swCode], {type: 'application/javascript'});
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(console.error);
+    }
+</script>
+
+<style>
+    :root {
+        /* Cyber/Glassmorphism Dark Theme Variables */
+        --bg: #0b0f19;
+        --surface: #111827;
+        --surface-glass: rgba(17, 24, 39, 0.7);
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --primary: #38bdf8;
+        --primary-hover: #0ea5e9;
+        --accent: #8b5cf6;
+        --danger: #ef4444;
+        --success: #10b981;
+        --radius: 12px;
+        --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-glass: rgba(255, 255, 255, 0.7);
+        --border: rgba(0, 0, 0, 0.1);
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        color-scheme: light;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    
+    body {
+        background-color: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    /* Glassmorphism Classes */
+    .glass {
+        background: var(--surface-glass);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+    /* Typography */
+    h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.025em; }
+    p { line-height: 1.5; color: var(--text-muted); font-size: 0.875rem; }
+
+    /* UI Layout */
+    .navbar {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 100;
+    }
+
+    .nav-logo { font-size: 1.25rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .nav-logo span { color: var(--primary); }
+    .nav-actions { display: flex; gap: 16px; align-items: center; }
+
+    .main-container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 280px;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        z-index: 50;
+    }
+
+    .category-header {
+        padding: 16px 20px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+
+    .tool-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 0.875rem;
+    }
+
+    .tool-btn:hover, .tool-btn.active {
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--primary);
+        border-right: 3px solid var(--primary);
+    }
+
+    /* Workspace */
+    .workspace {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .toolbar {
+        height: 50px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        gap: 16px;
+        overflow-x: auto;
+    }
+
+    .canvas-area {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        overflow: auto;
+        background: radial-gradient(circle, var(--surface) 0%, var(--bg) 100%);
+        position: relative;
+    }
+
+    #mainCanvas {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        box-shadow: var(--shadow);
+        border-radius: 4px;
+        transition: transform 0.2s;
+    }
+
+    /* Properties Panel */
+    .properties-panel {
+        width: 300px;
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        z-index: 50;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--bg);
+    }
+
+    .properties-panel.active { transform: translateX(0); }
+
+    .panel-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .panel-body { padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Controls */
+    .control-group { display: flex; flex-direction: column; gap: 8px; }
+    .control-header { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); }
+    
+    input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--primary);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    select, input[type="text"], input[type="number"] {
+        width: 100%;
+        padding: 8px 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 6px;
+        outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(11, 15, 25, 0.9);
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 2px dashed var(--primary);
+        margin: 24px;
+        border-radius: var(--radius);
+        opacity: 0;
+        pointer-events: none;
+        transition: var(--transition);
+    }
+    .drop-overlay.active { opacity: 1; pointer-events: all; }
+    .drop-icon { font-size: 4rem; color: var(--primary); margin-bottom: 16px; }
+
+    /* Skeleton / Loaders */
+    .loader {
+        width: 48px; height: 48px;
+        border: 3px solid var(--border);
+        border-bottom-color: var(--primary);
+        border-radius: 50%;
+        display: inline-block;
+        box-sizing: border-box;
+        animation: rotation 1s linear infinite;
+        display: none;
+    }
+    @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Modals */
+    .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+        z-index: 300; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: var(--transition);
+    }
+    .modal-backdrop.active { opacity: 1; pointer-events: all; }
+    .modal-content {
+        width: 100%; max-width: 500px; padding: 24px; border-radius: var(--radius);
+        transform: translateY(20px); transition: var(--transition);
+    }
+    .modal-backdrop.active .modal-content { transform: translateY(0); }
+
+    /* Ad / Premium Sections */
+    .premium-card {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(56, 189, 248, 0.1) 100%);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin: 16px;
+        text-align: center;
+    }
+    .ad-container { padding: 16px; text-align: center; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); }
+    .ad-placeholder { background: var(--surface); border: 1px dashed var(--border); height: 100px; display: flex; align-items: center; justify-content: center; margin-top: 8px;}
+
+    /* Batch Gallery */
+    .batch-gallery {
+        display: flex; gap: 8px; padding: 16px; overflow-x: auto; border-top: 1px solid var(--border);
+        background: var(--surface); height: 100px; align-items: center;
+    }
+    .thumb {
+        width: 64px; height: 64px; border-radius: 4px; object-fit: cover; cursor: pointer;
+        border: 2px solid transparent; transition: var(--transition);
+    }
+    .thumb.active { border-color: var(--primary); }
+    
+    /* Utility */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-4 { gap: 16px; }
+    .mt-4 { margin-top: 16px; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+
+    /* Cropper Overlay */
+    .crop-overlay {
+        position: absolute; border: 1px dashed #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+        cursor: move; display: none; z-index: 10;
+    }
+    .crop-handle { position: absolute; width: 10px; height: 10px; background: var(--primary); }
+    .ch-tl { top: -5px; left: -5px; cursor: nwse-resize; }
+    .ch-tr { top: -5px; right: -5px; cursor: nesw-resize; }
+    .ch-bl { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .ch-br { bottom: -5px; right: -5px; cursor: nwse-resize; }
+</style>
+</head>
+<body>
+  <!-- Navbar -->
+<nav class="navbar glass">
+    <div class="nav-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        Nexus<span>Img</span>
+    </div>
+    <div class="nav-actions">
+        <button class="btn btn-secondary" id="btnThemeToggle" aria-label="Toggle Theme">🌙</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">📤 Upload</button>
+        <button class="btn btn-primary" onclick="App.UI.showModal('premiumModal')">✨ Upgrade to Pro</button>
+    </div>
+</nav>
+
+<!-- Main Application Area -->
+<div class="main-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar glass" id="sidebar">
+        <div class="premium-card">
+            <h3>Nexus Pro</h3>
+            <p>Unlock AI & Batch Processing</p>
+        </div>
+
+        <div id="sidebarCategories"></div> <!-- Injected by JS -->
+
+        <div class="ad-container">
+            Advertisement
+            <div class="ad-placeholder">AdSense Slot</div>
+        </div>
+    </aside>
+
+    <!-- Workspace Area -->
+    <main class="workspace">
+        <!-- Toolbar -->
+        <div class="toolbar glass" id="topToolbar">
+            <span class="text-muted text-sm" id="imageMetaInfo">No image loaded</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-secondary hidden" id="btnUndo">↩ Undo</button>
+            <button class="btn btn-secondary hidden" id="btnReset">⟲ Reset</button>
+            <button class="btn btn-primary hidden" id="btnExport">💾 Export</button>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-area" id="canvasArea">
+            <canvas id="mainCanvas"></canvas>
+            <div class="crop-overlay" id="cropOverlay">
+                <div class="crop-handle ch-tl"></div>
+                <div class="crop-handle ch-tr"></div>
+                <div class="crop-handle ch-bl"></div>
+                <div class="crop-handle ch-br"></div>
+            </div>
+            <div class="loader" id="mainLoader"></div>
+            
+            <div class="drop-overlay" id="dropOverlay">
+                <div class="drop-icon">📥</div>
+                <h2>Drop images here to process</h2>
+                <p>Supports JPG, PNG, WEBP, SVG, GIF up to 100MB</p>
+            </div>
+        </div>
+
+        <!-- Batch Gallery -->
+        <div class="batch-gallery hidden" id="batchGallery"></div>
+    </main>
+
+    <!-- Properties Panel -->
+    <aside class="properties-panel glass" id="propertiesPanel">
+        <div class="panel-header">
+            <h3 id="panelTitle">Properties</h3>
+            <button class="btn btn-secondary" onclick="App.UI.togglePanel(false)">✕</button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Dynamic Content injected via JS -->
+        </div>
+    </aside>
+</div>
+
+<!-- Hidden Input for file uploads -->
+<input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+
+<!-- Modals -->
+<div class="modal-backdrop" id="premiumModal">
+    <div class="modal-content glass">
+        <h2>Nexus Pro Subscription</h2>
+        <p class="mt-4">Get access to 100MB file uploads, Advanced AI processing, Lossless Compression algorithms, and unlimited Batch Processing.</p>
+        <ul class="mt-4" style="line-height: 2; color: var(--text-muted); list-style: inside;">
+            <li>Smart AI Enhancer</li>
+            <li>ZIP Batch Download</li>
+            <li>Zero Advertisements</li>
+            <li>EXIF Metadata Editor</li>
+        </ul>
+        <div class="flex gap-4 mt-4 justify-between items-center">
+            <h3>$9.99 / month</h3>
+            <div class="flex gap-2">
+                <button class="btn btn-secondary" onclick="App.UI.hideModal('premiumModal')">Cancel</button>
+                <button class="btn btn-primary">Subscribe via Stripe</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="exportModal">
+    <div class="modal-content glass">
+        <h2>Export Settings</h2>
+        <div class="panel-body mt-4">
+            <div class="control-group">
+                <label>Format</label>
+                <select id="exportFormat">
+                    <option value="image/png">PNG (Lossless)</option>
+                    <option value="image/jpeg">JPEG</option>
+                    <option value="image/webp">WEBP (Optimized)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <div class="control-header"><span>Quality</span><span id="exportQualityVal">90%</span></div>
+                <input type="range" id="exportQuality" min="1" max="100" value="90">
+            </div>
+            <div class="control-group">
+                <label>Prefix Name</label>
+                <input type="text" id="exportPrefix" value="nexus_">
+            </div>
+            <div class="control-group">
+                <label><input type="checkbox" id="stripMetadata" checked> Strip EXIF Metadata (Privacy)</label>
+            </div>
+            <div class="flex gap-4 mt-4">
+                <button class="btn btn-secondary w-full" onclick="App.UI.hideModal('exportModal')">Cancel</button>
+                <button class="btn btn-primary w-full" id="btnConfirmExport">Download</button>
+                <button class="btn btn-accent w-full hidden" id="btnBatchExport">Batch ZIP</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="devModal">
+    <div class="modal-content glass">
+        <h2>Developer Tools: Image Data</h2>
+        <div class="panel-body mt-4">
+            <div id="devDataOut" style="background:#000; color:#0f0; padding:10px; font-family:monospace; font-size:12px; border-radius:4px; max-height:200px; overflow:auto;"></div>
+            <div class="mt-4 flex gap-4">
+                <button class="btn btn-secondary w-full" onclick="App.UI.hideModal('devModal')">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Application Script Engine -->
+<script>
+    /**
+     * NEXUS IMAGE STUDIO - Core Engine
+     * Implements Singleton/Module pattern for robust architecture.
+     */
+    const App = (function() {
+        
+        // --- STATE MANAGEMENT ---
+        const State = {
+            files: [], // Batch files
+            currentIndex: -1,
+            currentImage: null, // HTMLImageElement
+            originalImage: null,
+            fileName: '',
+            fileType: '',
+            canvasCtx: null,
+            theme: localStorage.getItem('nexus_theme') || 'dark',
+            filters: {
+                brightness: 100, contrast: 100, saturation: 100, hue: 0,
+                blur: 0, sepia: 0, invert: 0, grayscale: 0
+            },
+            transforms: {
+                rotate: 0, flipX: 1, flipY: 1, crop: null, resizeW: null, resizeH: null
+            },
+            isCropping: false,
+            cropRect: {x:0, y:0, w:0, h:0}
+        };
+
+        // --- CONFIGURATION ---
+        const Config = {
+            maxFileSize: 100 * 1024 * 1024, // 100MB
+            presets: {
+                instagram: { w: 1080, h: 1080 },
+                facebook: { w: 1200, h: 630 },
+                twitter: { w: 1200, h: 675 },
+                youtube: { w: 1280, h: 720 },
+                linkedin: { w: 1128, h: 376 }
+            },
+            tools: [
+                { category: 'Optimize', items: [
+                    { id: 'compress', icon: '🗜', label: 'Compress Image', panel: 'compressPanel' },
+                    { id: 'convert', icon: '🔄', label: 'Format Converter', panel: 'convertPanel' }
+                ]},
+                { category: 'Edit', items: [
+                    { id: 'crop', icon: '✂', label: 'Crop & Rotate', panel: 'cropPanel' },
+                    { id: 'resize', icon: '📏', label: 'Resize', panel: 'resizePanel' },
+                    { id: 'filters', icon: '🎨', label: 'Adjustments & Filters', panel: 'filterPanel' }
+                ]},
+                { category: 'Social Resizer', items: [
+                    { id: 'social', icon: '📱', label: 'Social Presets', panel: 'socialPanel' },
+                    { id: 'meme', icon: '😂', label: 'Meme Generator', panel: 'memePanel' }
+                ]},
+                { category: 'AI Tools', items: [
+                    { id: 'ai-enhance', icon: '✨', label: 'Auto Enhance', action: 'aiEnhance' },
+                    { id: 'ai-crop', icon: '🎯', label: 'Smart Center Crop', action: 'aiCrop' }
+                ]},
+                { category: 'Developer Tools', items: [
+                    { id: 'exif', icon: '🔍', label: 'Metadata / EXIF', action: 'showExif' },
+                    { id: 'color', icon: '🖌', label: 'Dominant Color', action: 'extractColor' }
+                ]}
+            ]
+        };
+
+        // --- INLINE WEB WORKER FOR HEAVY PIXEL MANIPULATION ---
+        const workerCode = `
+            self.onmessage = function(e) {
+                const { type, imageData, value } = e.data;
+                const data = imageData.data;
+                const len = data.length;
+                
+                if(type === 'temperature') {
+                    // value ranges -100 to 100
+                    const factor = value; 
+                    for(let i=0; i<len; i+=4) {
+                        data[i] = Math.min(255, data[i] + factor); // R
+                        data[i+2] = Math.max(0, data[i+2] - factor); // B
+                    }
+                } else if (type === 'sharpen') {
+                    // Basic 3x3 convolution simplified approximation
+                    const w = e.data.width;
+                    const h = e.data.height;
+                    const copy = new Uint8ClampedArray(data);
+                    const mix = value / 100; // 0 to 1
+                    for (let y = 1; y < h - 1; y++) {
+                        for (let x = 1; x < w - 1; x++) {
+                            const i = (y * w + x) * 4;
+                            const up = ((y-1)*w + x)*4, down = ((y+1)*w + x)*4, left = (y*w + x-1)*4, right = (y*w + x+1)*4;
+                            for(let c=0; c<3; c++) {
+                                let val = copy[i+c]*5 - copy[up+c] - copy[down+c] - copy[left+c] - copy[right+c];
+                                data[i+c] = data[i+c] * (1-mix) + Math.max(0, Math.min(255, val)) * mix;
+                            }
+                        }
+                    }
+                }
+                self.postMessage({ result: imageData });
+            };
+        `;
+        const workerBlob = new Blob([workerCode], {type: 'application/javascript'});
+        const processingWorker = new Worker(URL.createObjectURL(workerBlob));
+
+        // --- DOM ELEMENTS ---
+        const DOM = {
+            fileInput: document.getElementById('fileInput'),
+            canvas: document.getElementById('mainCanvas'),
+            canvasArea: document.getElementById('canvasArea'),
+            dropOverlay: document.getElementById('dropOverlay'),
+            sidebarCat: document.getElementById('sidebarCategories'),
+            propPanel: document.getElementById('propertiesPanel'),
+            panelBody: document.getElementById('panelBody'),
+            panelTitle: document.getElementById('panelTitle'),
+            loader: document.getElementById('mainLoader'),
+            batchGallery: document.getElementById('batchGallery'),
+            metaInfo: document.getElementById('imageMetaInfo'),
+            btnExport: document.getElementById('btnExport'),
+            btnUndo: document.getElementById('btnUndo'),
+            btnReset: document.getElementById('btnReset'),
+            cropOverlay: document.getElementById('cropOverlay')
+        };
+
+        State.canvasCtx = DOM.canvas.getContext('2d', { willReadFrequently: true });
+
+        // --- UI ENGINE ---
+        const UI = {
+            init() {
+                this.renderSidebar();
+                this.attachEvents();
+                this.applyTheme(State.theme);
+            },
+            
+            applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('nexus_theme', theme);
+            },
+
+            renderSidebar() {
+                let html = '';
+                Config.tools.forEach(cat => {
+                    html += `<div class="category-header">${cat.category}</div>`;
+                    cat.items.forEach(tool => {
+                        html += `<button class="tool-btn" data-id="${tool.id}" data-panel="${tool.panel || ''}" data-action="${tool.action || ''}">
+                                    <span>${tool.icon}</span> ${tool.label}
+                                 </button>`;
+                    });
+                });
+                DOM.sidebarCat.innerHTML = html;
+            },
+
+            attachEvents() {
+                // Global drag drop
+                document.addEventListener('dragover', e => { e.preventDefault(); DOM.dropOverlay.classList.add('active'); });
+                document.addEventListener('dragleave', e => { if(e.target === DOM.dropOverlay) DOM.dropOverlay.classList.remove('active'); });
+                document.addEventListener('drop', e => { e.preventDefault(); DOM.dropOverlay.classList.remove('active'); FileEngine.handleFiles(e.dataTransfer.files); });
+                
+                DOM.fileInput.addEventListener('change', e => FileEngine.handleFiles(e.target.files));
+                
+                document.getElementById('btnThemeToggle').addEventListener('click', () => {
+                    State.theme = State.theme === 'dark' ? 'light' : 'dark';
+                    this.applyTheme(State.theme);
+                });
+
+                // Sidebar clicks
+                DOM.sidebarCat.addEventListener('click', e => {
+                    const btn = e.target.closest('.tool-btn');
+                    if(!btn) return;
+                    if(!State.currentImage && btn.dataset.id !== 'social') {
+                        alert('Please upload an image first.'); return;
+                    }
+                    
+                    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    if(btn.dataset.panel) this.buildPanel(btn.dataset.panel, btn.innerText);
+                    if(btn.dataset.action) Engine.triggerAction(btn.dataset.action);
+                });
+
+                // Toolbar
+                DOM.btnExport.addEventListener('click', () => this.showModal('exportModal'));
+                DOM.btnReset.addEventListener('click', () => Engine.resetTransforms());
+                document.getElementById('exportQuality').addEventListener('input', e => document.getElementById('exportQualityVal').innerText = e.target.value + '%');
+                document.getElementById('btnConfirmExport').addEventListener('click', () => ExportEngine.execute());
+                
+                // Crop interact (simplified drag)
+                let isDragging = false, startX, startY;
+                DOM.cropOverlay.addEventListener('mousedown', e => { isDragging = true; startX = e.clientX; startY = e.clientY; });
+                window.addEventListener('mousemove', e => {
+                    if(!isDragging) return;
+                    const dx = e.clientX - startX; const dy = e.clientY - startY;
+                    const rect = DOM.cropOverlay.getBoundingClientRect();
+                    DOM.cropOverlay.style.left = rect.left + dx + 'px';
+                    DOM.cropOverlay.style.top = rect.top + dy + 'px';
+                    startX = e.clientX; startY = e.clientY;
+                });
+                window.addEventListener('mouseup', () => isDragging = false);
+            },
+
+            buildPanel(type, title) {
+                DOM.panelTitle.innerText = title;
+                this.togglePanel(true);
+                let html = '';
+
+                if(type === 'filterPanel') {
+                    const sliders = [
+                        { id: 'brightness', label: 'Brightness', min: 0, max: 200, val: State.filters.brightness },
+                        { id: 'contrast', label: 'Contrast', min: 0, max: 200, val: State.filters.contrast },
+                        { id: 'saturation', label: 'Saturation', min: 0, max: 200, val: State.filters.saturation },
+                        { id: 'hue', label: 'Hue', min: 0, max: 360, val: State.filters.hue },
+                        { id: 'blur', label: 'Blur', min: 0, max: 20, val: State.filters.blur },
+                        { id: 'sepia', label: 'Sepia', min: 0, max: 100, val: State.filters.sepia }
+                    ];
+                    sliders.forEach(s => {
+                        html += `<div class="control-group">
+                                    <div class="control-header"><span>${s.label}</span><span id="val_${s.id}">${s.val}</span></div>
+                                    <input type="range" id="rng_${s.id}" min="${s.min}" max="${s.max}" value="${s.val}" oninput="App.Engine.updateFilter('${s.id}', this.value)">
+                                 </div>`;
+                    });
+                    html += `<button class="btn btn-secondary mt-4" onclick="App.Engine.applyWorkerFilter('temperature', 20)">Warm Temperature</button>`;
+                    html += `<button class="btn btn-secondary" onclick="App.Engine.applyWorkerFilter('sharpen', 50)">Sharpen Image</button>`;
+                } 
+                else if (type === 'resizePanel') {
+                    html += `<div class="control-group"><label>Width (px)</label><input type="number" id="resW" value="${State.transforms.resizeW || State.currentImage.width}"></div>
+                             <div class="control-group"><label>Height (px)</label><input type="number" id="resH" value="${State.transforms.resizeH || State.currentImage.height}"></div>
+                             <button class="btn btn-primary mt-4" onclick="App.Engine.applyResize()">Apply Resize</button>`;
+                }
+                else if (type === 'cropPanel') {
+                    html += `<p class="text-sm">Drag the overlay on the image to select crop area.</p>
+                             <button class="btn btn-primary mt-4" onclick="App.Engine.toggleCropMode(true)">Start Crop</button>
+                             <button class="btn btn-success mt-4" onclick="App.Engine.executeCrop()">Apply Crop</button>
+                             <hr style="border-color:var(--border); margin:16px 0;">
+                             <div class="flex gap-4">
+                                <button class="btn btn-secondary w-full" onclick="App.Engine.rotate(-90)">↺ Left</button>
+                                <button class="btn btn-secondary w-full" onclick="App.Engine.rotate(90)">Right ↻</button>
+                             </div>
+                             <div class="flex gap-4 mt-4">
+                                <button class="btn btn-secondary w-full" onclick="App.Engine.flip('x')">Flip H</button>
+                                <button class="btn btn-secondary w-full" onclick="App.Engine.flip('y')">Flip V</button>
+                             </div>`;
+                }
+                else if (type === 'compressPanel') {
+                    html += `<p class="text-sm">Lossy compression using canvas optimized export.</p>
+                             <div class="control-group mt-4">
+                                <div class="control-header"><span>Target Quality</span><span id="cmpVal">70%</span></div>
+                                <input type="range" min="1" max="100" value="70" oninput="document.getElementById('cmpVal').innerText = this.value+'%'">
+                             </div>
+                             <button class="btn btn-primary mt-4" onclick="App.UI.showModal('exportModal')">Proceed to Export</button>`;
+                }
+                else if (type === 'socialPanel') {
+                    Object.keys(Config.presets).forEach(p => {
+                        let pd = Config.presets[p];
+                        html += `<button class="btn btn-secondary w-full mt-4" style="text-transform:capitalize" onclick="App.Engine.applyPreset(${pd.w}, ${pd.h})">${p} (${pd.w}x${pd.h})</button>`;
+                    });
+                }
+                else if (type === 'memePanel') {
+                    html += `<div class="control-group"><label>Top Text</label><input type="text" id="memeTop" placeholder="Top text"></div>
+                             <div class="control-group"><label>Bottom Text</label><input type="text" id="memeBot" placeholder="Bottom text"></div>
+                             <button class="btn btn-primary mt-4" onclick="App.Engine.drawMeme()">Generate Meme</button>`;
+                }
+
+                DOM.panelBody.innerHTML = html;
+            },
+
+            togglePanel(show) {
+                if(show) DOM.propPanel.classList.add('active');
+                else DOM.propPanel.classList.remove('active');
+            },
+
+            showModal(id) { document.getElementById(id).classList.add('active'); },
+            hideModal(id) { document.getElementById(id).classList.remove('active'); },
+            
+            showLoading(show) { DOM.loader.style.display = show ? 'block' : 'none'; DOM.canvas.style.opacity = show ? '0.3' : '1'; },
+
+            updateBatchGallery() {
+                if(State.files.length > 1) {
+                    DOM.batchGallery.classList.remove('hidden');
+                    DOM.batchGallery.innerHTML = State.files.map((f, i) => {
+                        const url = URL.createObjectURL(f);
+                        return `<img src="${url}" class="thumb ${i===State.currentIndex?'active':''}" onclick="App.FileEngine.loadIndex(${i})" title="${f.name}">`;
+                    }).join('');
+                    document.getElementById('btnBatchExport').classList.remove('hidden');
+                } else {
+                    DOM.batchGallery.classList.add('hidden');
+                    document.getElementById('btnBatchExport').classList.add('hidden');
+                }
+            }
+        };
+
+        // --- FILE ENGINE ---
+        const FileEngine = {
+            handleFiles(files) {
+                if(!files.length) return;
+                const validFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+                if(!validFiles.length) { alert('Only image files are supported.'); return; }
+                
+                // Check size
+                if(validFiles.some(f => f.size > Config.maxFileSize)) {
+                    alert('Some files exceed the 100MB limit. Nexus Pro enables chunked large-file processing.');
+                    return;
+                }
+
+                State.files = validFiles;
+                UI.updateBatchGallery();
+                this.loadIndex(0);
+            },
+
+            loadIndex(index) {
+                State.currentIndex = index;
+                const file = State.files[index];
+                State.fileName = file.name;
+                State.fileType = file.type;
+                
+                DOM.metaInfo.innerText = `Loading...`;
+                UI.showLoading(true);
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        State.currentImage = img;
+                        State.originalImage = img;
+                        Engine.resetTransforms();
+                        DOM.metaInfo.innerText = `${file.name} | ${img.width}x${img.height} | ${(file.size/1024/1024).toFixed(2)}MB`;
+                        DOM.btnExport.classList.remove('hidden');
+                        DOM.btnReset.classList.remove('hidden');
+                        UI.showLoading(false);
+                        UI.updateBatchGallery();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // --- CANVAS & PROCESSING ENGINE ---
+        const Engine = {
+            render() {
+                if(!State.currentImage) return;
+                
+                const cw = State.transforms.resizeW || State.currentImage.width;
+                const ch = State.transforms.resizeH || State.currentImage.height;
+                
+                // Swap dimensions if rotated 90/270
+                const r = State.transforms.rotate;
+                const isSwapped = (r/90) % 2 !== 0;
+                DOM.canvas.width = isSwapped ? ch : cw;
+                DOM.canvas.height = isSwapped ? cw : ch;
+
+                const ctx = State.canvasCtx;
+                ctx.clearRect(0, 0, DOM.canvas.width, DOM.canvas.height);
+                
+                // Native CSS-like Filters via Canvas context
+                const f = State.filters;
+                ctx.filter = `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturation}%) hue-rotate(${f.hue}deg) blur(${f.blur}px) sepia(${f.sepia}%) invert(${f.invert}%) grayscale(${f.grayscale}%)`;
+
+                ctx.save();
+                ctx.translate(DOM.canvas.width/2, DOM.canvas.height/2);
+                ctx.rotate(r * Math.PI / 180);
+                ctx.scale(State.transforms.flipX, State.transforms.flipY);
+                
+                // Crop logic handling during draw
+                if(State.transforms.crop) {
+                    const cr = State.transforms.crop;
+                    ctx.drawImage(State.currentImage, cr.x, cr.y, cr.w, cr.h, -cw/2, -ch/2, cw, ch);
+                } else {
+                    ctx.drawImage(State.currentImage, -cw/2, -ch/2, cw, ch);
+                }
+                ctx.restore();
+            },
+
+            updateFilter(id, value) {
+                State.filters[id] = value;
+                document.getElementById(`val_${id}`).innerText = value;
+                this.render();
+            },
+
+            applyWorkerFilter(type, value) {
+                UI.showLoading(true);
+                this.render(); // Ensure current base is drawn
+                const imgData = State.canvasCtx.getImageData(0,0, DOM.canvas.width, DOM.canvas.height);
+                
+                processingWorker.postMessage({ type, imageData: imgData, value, width: DOM.canvas.width, height: DOM.canvas.height });
+                processingWorker.onmessage = (e) => {
+                    State.canvasCtx.putImageData(e.data.result, 0, 0);
+                    // Convert back to image so further standard filters build on top
+                    const newImg = new Image();
+                    newImg.onload = () => { State.currentImage = newImg; UI.showLoading(false); };
+                    newImg.src = DOM.canvas.toDataURL();
+                };
+            },
+
+            applyResize() {
+                const w = parseInt(document.getElementById('resW').value);
+                const h = parseInt(document.getElementById('resH').value);
+                if(w>0 && h>0) { State.transforms.resizeW = w; State.transforms.resizeH = h; this.render(); }
+            },
+
+            rotate(deg) {
+                State.transforms.rotate = (State.transforms.rotate + deg) % 360;
+                this.render();
+            },
+
+            flip(axis) {
+                if(axis==='x') State.transforms.flipX *= -1;
+                if(axis==='y') State.transforms.flipY *= -1;
+                this.render();
+            },
+
+            toggleCropMode(enable) {
+                State.isCropping = enable;
+                DOM.cropOverlay.style.display = enable ? 'block' : 'none';
+                if(enable) {
+                    const cr = DOM.canvas.getBoundingClientRect();
+                    DOM.cropOverlay.style.width = (cr.width * 0.5) + 'px';
+                    DOM.cropOverlay.style.height = (cr.height * 0.5) + 'px';
+                    DOM.cropOverlay.style.top = (cr.top + cr.height*0.25) + 'px';
+                    DOM.cropOverlay.style.left = (cr.left + cr.width*0.25) + 'px';
+                }
+            },
+
+            executeCrop() {
+                if(!State.isCropping) return;
+                // Math to convert DOM rect to Canvas coordinates
+                const cRect = DOM.canvas.getBoundingClientRect();
+                const oRect = DOM.cropOverlay.getBoundingClientRect();
+                
+                const scaleX = DOM.canvas.width / cRect.width;
+                const scaleY = DOM.canvas.height / cRect.height;
+
+                const x = (oRect.left - cRect.left) * scaleX;
+                const y = (oRect.top - cRect.top) * scaleY;
+                const w = oRect.width * scaleX;
+                const h = oRect.height * scaleY;
+
+                State.transforms.crop = {x, y, w, h};
+                State.transforms.resizeW = w;
+                State.transforms.resizeH = h;
+                this.toggleCropMode(false);
+                this.render();
+            },
+
+            applyPreset(w, h) {
+                State.transforms.resizeW = w;
+                State.transforms.resizeH = h;
+                this.render();
+            },
+
+            drawMeme() {
+                this.render();
+                const ctx = State.canvasCtx;
+                const topText = document.getElementById('memeTop').value.toUpperCase();
+                const botText = document.getElementById('memeBot').value.toUpperCase();
+                
+                ctx.font = `bold ${DOM.canvas.width/10}px Impact, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'white';
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = DOM.canvas.width/150;
+
+                if(topText) {
+                    ctx.fillText(topText, DOM.canvas.width/2, DOM.canvas.width/8);
+                    ctx.strokeText(topText, DOM.canvas.width/2, DOM.canvas.width/8);
+                }
+                if(botText) {
+                    ctx.fillText(botText, DOM.canvas.width/2, DOM.canvas.height - DOM.canvas.width/20);
+                    ctx.strokeText(botText, DOM.canvas.width/2, DOM.canvas.height - DOM.canvas.width/20);
+                }
+            },
+
+            resetTransforms() {
+                State.currentImage = State.originalImage;
+                State.filters = { brightness: 100, contrast: 100, saturation: 100, hue: 0, blur: 0, sepia: 0, invert: 0, grayscale: 0 };
+                State.transforms = { rotate: 0, flipX: 1, flipY: 1, crop: null, resizeW: null, resizeH: null };
+                this.render();
+                if(document.getElementById('rng_brightness')) { // Reset UI sliders if panel open
+                    ['brightness','contrast','saturation'].forEach(id => {
+                        if(document.getElementById(`rng_${id}`)) document.getElementById(`rng_${id}`).value = 100;
+                        if(document.getElementById(`val_${id}`)) document.getElementById(`val_${id}`).innerText = 100;
+                    });
+                }
+            },
+
+            triggerAction(action) {
+                if(action === 'aiEnhance') {
+                    // Simulated AI Auto Enhance - balances contrast and bumps saturation
+                    this.updateFilter('contrast', 115);
+                    this.updateFilter('saturation', 120);
+                    this.applyWorkerFilter('sharpen', 30);
+                } else if (action === 'aiCrop') {
+                    // Smart center crop 1:1
+                    const min = Math.min(State.currentImage.width, State.currentImage.height);
+                    State.transforms.crop = {
+                        x: (State.currentImage.width - min)/2,
+                        y: (State.currentImage.height - min)/2,
+                        w: min, h: min
+                    };
+                    State.transforms.resizeW = min; State.transforms.resizeH = min;
+                    this.render();
+                } else if (action === 'showExif') {
+                    UI.showModal('devModal');
+                    // Simple file object info mapping (Real Exif parsing requires heavy bin reading)
+                    const f = State.files[State.currentIndex];
+                    const meta = {
+                        Name: f.name, Size: f.size + ' bytes', Type: f.type,
+                        LastModified: new Date(f.lastModified).toLocaleString(),
+                        Dimensions: `${State.currentImage.width} x ${State.currentImage.height} px`,
+                        ColorSpace: 'RGB / Browser Default'
+                    };
+                    document.getElementById('devDataOut').innerHTML = Object.keys(meta).map(k => `<b>${k}:</b> ${meta[k]}<br>`).join('');
+                } else if (action === 'extractColor') {
+                    UI.showModal('devModal');
+                    // Extremely fast dominant color extraction by downscaling to 1x1 pixel!
+                    const off = document.createElement('canvas'); off.width=1; off.height=1;
+                    const oCtx = off.getContext('2d');
+                    oCtx.drawImage(DOM.canvas, 0, 0, 1, 1);
+                    const px = oCtx.getImageData(0,0,1,1).data;
+                    const hex = "#" + ((1 << 24) + (px[0] << 16) + (px[1] << 8) + px[2]).toString(16).slice(1);
+                    document.getElementById('devDataOut').innerHTML = `<b>Dominant Avg Color:</b> <span style="display:inline-block;width:20px;height:20px;background:${hex};vertical-align:middle;border:1px solid #fff;"></span> ${hex.toUpperCase()}`;
+                }
+            }
+        };
+
+        // --- EXPORT ENGINE ---
+        const ExportEngine = {
+            execute() {
+                const format = document.getElementById('exportFormat').value;
+                const quality = parseInt(document.getElementById('exportQuality').value) / 100;
+                const prefix = document.getElementById('exportPrefix').value;
+                
+                DOM.canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    let ext = format.split('/')[1];
+                    if(ext === 'jpeg') ext = 'jpg';
+                    a.download = `${prefix}${State.fileName.split('.')[0]}.${ext}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    UI.hideModal('exportModal');
+                }, format, quality);
+            }
+        };
+
+        // Public API
+        return {
+            init: () => UI.init(),
+            UI,
+            FileEngine,
+            Engine,
+            ExportEngine
+        };
+
+    })();
+
+    // Bootstrap App
+    window.addEventListener('DOMContentLoaded', () => {
+        App.init();
+    });
+</script>
+</body>
+</html>
